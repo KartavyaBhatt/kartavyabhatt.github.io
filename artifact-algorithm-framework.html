@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A visual framework comparing ten machine-learning algorithms across tabular data, computer vision, NLP, and generative AI.">
+    <title>Algorithm Atlas - Kartavya Bhatt</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        :root { --supervised:#2563eb; --unsupervised:#0f9f7f; --generative:#8b5cf6; --warm:#f59e0b; }
+        .algorithm-hero { position:relative; overflow:hidden; min-height:390px; margin-bottom:3rem; border-radius:var(--radius-md); background:linear-gradient(135deg,#071a33 0%,#183b68 48%,#5b21b6 100%); box-shadow:var(--shadow-glow); }
+        .algorithm-hero::before { content:""; position:absolute; inset:0; background:radial-gradient(circle at 75% 20%,rgba(34,211,238,.28),transparent 28%),radial-gradient(circle at 25% 85%,rgba(168,85,247,.3),transparent 32%); }
+        .hero-grid { position:absolute; inset:0; opacity:.18; background-image:linear-gradient(rgba(255,255,255,.25) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.25) 1px,transparent 1px); background-size:48px 48px; mask-image:linear-gradient(to right,transparent 5%,black 45%,black); }
+        .algorithm-hero-content { position:relative; z-index:2; display:grid; grid-template-columns:1.2fr .8fr; align-items:center; min-height:390px; padding:3.25rem; color:white; }
+        .algorithm-hero h1 { color:white; font-size:clamp(2.2rem,5vw,4rem); line-height:1.04; margin:.8rem 0 1rem; max-width:700px; }
+        .algorithm-hero p { color:rgba(255,255,255,.85); font-size:1.15rem; line-height:1.65; max-width:650px; margin:0; }
+        .hero-orbit { position:relative; min-height:250px; }
+        .orbit-core,.orbit-node { position:absolute; display:grid; place-items:center; border-radius:50%; color:white; font-weight:800; box-shadow:0 12px 30px rgba(0,0,0,.25); }
+        .orbit-core { width:104px; height:104px; left:50%; top:50%; transform:translate(-50%,-50%); background:linear-gradient(135deg,#22d3ee,#7c3aed); border:3px solid rgba(255,255,255,.55); }
+        .orbit-node { width:62px; height:62px; background:rgba(15,23,42,.68); border:1px solid rgba(255,255,255,.45); backdrop-filter:blur(8px); font-size:.78rem; }
+        .orbit-node:nth-child(2){left:12%;top:12%}.orbit-node:nth-child(3){right:6%;top:18%}.orbit-node:nth-child(4){left:5%;bottom:8%}.orbit-node:nth-child(5){right:12%;bottom:5%}
+        .course-line { display:flex; flex-wrap:wrap; gap:.65rem; margin:0 0 2rem; }
+        .course-line span,.legend span { display:inline-flex; align-items:center; gap:.45rem; padding:.42rem .8rem; border-radius:999px; font-size:.78rem; font-weight:700; background:white; border:1px solid var(--color-border); }
+        .overview-panel { margin:2.5rem 0 4rem; padding:2rem; border:1px solid var(--color-border); border-radius:20px; background:rgba(255,255,255,.7); box-shadow:var(--shadow-glow); }
+        .overview-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:1rem; margin-bottom:1.6rem; }
+        .overview-heading h3 { margin:0; font-size:1.25rem; }
+        .legend { display:flex; flex-wrap:wrap; gap:.5rem; }
+        .dot { width:9px; height:9px; border-radius:50%; display:inline-block; }
+        .domain-map { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; }
+        .domain-lane { min-width:0; padding:1.2rem; border-radius:16px; background:#f8fafc; border:1px solid #e2e8f0; }
+        .domain-lane h4 { margin:0 0 .25rem; color:#0f172a; font-size:1rem; }
+        .domain-lane>p { margin:0 0 1rem; font-size:.78rem; line-height:1.45; color:#64748b; min-height:2.3em; }
+        .algo-chip { display:block; margin:.45rem 0; padding:.55rem .7rem; border-radius:9px; font-size:.76rem; font-weight:700; color:white; }
+        .sup { background:var(--supervised) }.unsup { background:var(--unsupervised) }.gen { background:var(--generative) }.hybrid { background:linear-gradient(90deg,var(--supervised),var(--generative)) }
+        .framework-note { margin:1.3rem 0 0; padding:1rem 1.1rem; border-left:4px solid var(--warm); background:#fffbeb; color:#78350f; border-radius:8px; font-size:.88rem; line-height:1.6; }
+        .section-intro { max-width:760px; margin-bottom:2rem!important; }
+        .algorithm-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.25rem; margin:2rem 0 4rem; }
+        .algorithm-card { position:relative; padding:1.5rem; border:1px solid var(--color-border); border-radius:16px; background:rgba(255,255,255,.82); overflow:hidden; }
+        .algorithm-card::before { content:""; position:absolute; left:0; top:0; bottom:0; width:5px; background:var(--accent,var(--supervised)); }
+        .algorithm-card.unsupervised-card { --accent:var(--unsupervised) }.algorithm-card.generative-card { --accent:var(--generative) }.algorithm-card.hybrid-card { --accent:#6d4bd2 }
+        .card-top { display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; margin-bottom:1rem; }
+        .card-number { width:34px; height:34px; flex:0 0 34px; display:grid; place-items:center; border-radius:10px; color:white; background:var(--accent,var(--supervised)); font-size:.82rem; font-weight:800; }
+        .card-title { flex:1; }.card-title h3 { margin:0 0 .25rem; font-size:1.1rem; color:#0f172a; }.card-title p { margin:0; font-size:.75rem; color:#64748b; font-weight:700; }
+        .type-badge { flex:0 0 auto; border:1px solid currentColor; border-radius:999px; padding:.28rem .55rem; font-size:.68rem; font-weight:800; color:var(--accent,var(--supervised)); }
+        .algorithm-card>p { margin:0 0 1rem; font-size:.91rem; line-height:1.65; color:#475569; }
+        .detail-row { display:grid; grid-template-columns:90px 1fr; gap:.7rem; padding:.6rem 0; border-top:1px solid #e2e8f0; font-size:.8rem; line-height:1.5; }
+        .detail-row strong { color:#0f172a; }.detail-row span { color:#64748b; }
+        .comparison-wrap { overflow-x:auto; margin:2rem 0 4rem; border:1px solid var(--color-border); border-radius:16px; }
+        .comparison-table { width:100%; min-width:760px; border-collapse:collapse; background:white; }
+        .comparison-table th,.comparison-table td { padding:1rem; text-align:left; border-bottom:1px solid #e2e8f0; font-size:.82rem; vertical-align:top; }
+        .comparison-table th { background:#0f2745; color:white; font-size:.76rem; letter-spacing:.04em; text-transform:uppercase; }
+        .comparison-table tr:last-child td { border-bottom:0; }.comparison-table td:first-child { font-weight:800; color:#0f172a; }
+        .selection-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin:2rem 0 4rem; }
+        .selection-step { padding:1.35rem; border-radius:15px; background:linear-gradient(145deg,#fff,#f8fafc); border:1px solid #e2e8f0; }
+        .selection-step b { display:block; color:#7c3aed; font-size:.72rem; text-transform:uppercase; letter-spacing:.08em; margin-bottom:.55rem; }.selection-step strong { display:block; color:#0f172a; margin-bottom:.5rem; }.selection-step p { margin:0; font-size:.82rem; line-height:1.55; color:#64748b; }
+        .reflection { padding:2rem; border-radius:18px; background:linear-gradient(135deg,#eff6ff,#f5f3ff); border:1px solid #c4b5fd; margin:2rem 0 3rem; }
+        .reflection p:last-child { margin-bottom:0; }
+        .references li { word-break:break-word; }
+        @media (max-width:900px){.algorithm-hero-content{grid-template-columns:1fr}.hero-orbit{display:none}.domain-map,.selection-grid{grid-template-columns:repeat(2,1fr)}}
+        @media (max-width:700px){.algorithm-hero-content{padding:2rem;min-height:360px}.algorithm-grid,.domain-map,.selection-grid{grid-template-columns:1fr}.overview-heading{align-items:flex-start;flex-direction:column}.domain-lane>p{min-height:0}.detail-row{grid-template-columns:1fr;gap:.15rem}.algorithm-card{padding:1.25rem}.card-top{flex-wrap:wrap}.type-badge{margin-left:44px}.article-body{padding-left:1.2rem!important;padding-right:1.2rem!important}}
+        @media print{.site-header,.back-btn,.aurora-bg{display:none}.detail-content{box-shadow:none;border:0;padding:0}.algorithm-card{break-inside:avoid}.article-body{box-shadow:none;padding:0;max-width:none}.algorithm-hero{min-height:280px}.algorithm-hero-content{min-height:280px}}
+    </style>
+</head>
+<body>
+    <div class="aurora-bg"></div>
+    <header class="site-header fade-up">
+        <div class="container"><nav class="header-nav" aria-label="Main navigation">
+            <a href="index.html" class="brand">Kartavya Bhatt</a>
+            <div class="nav-links"><a href="index.html#home" class="nav-link">Home</a><a href="index.html#about" class="nav-link">About</a><a href="index.html#artifacts" class="nav-link">Artifacts</a><a href="index.html#contact" class="nav-link">Contact</a></div>
+        </nav></div>
+    </header>
+    <main class="container fade-up delay-1">
+        <a href="index.html#artifacts" class="back-btn">&larr; Back to Portfolio</a>
+        <div class="detail-content" style="padding-top:2rem;">
+            <section class="algorithm-hero" aria-labelledby="artifact-title">
+                <div class="hero-grid"></div>
+                <div class="algorithm-hero-content">
+                    <div><span class="meta-tag" style="background:rgba(255,255,255,.16);box-shadow:none;backdrop-filter:blur(10px)">AIML 501 Portfolio Artifact</span><h1 id="artifact-title">Algorithm Atlas</h1><p>A visual framework for choosing machine-learning approaches across tabular data, computer vision, natural language processing, and generative AI.</p></div>
+                    <div class="hero-orbit" aria-hidden="true"><div class="orbit-core">AI/ML</div><div class="orbit-node">TABLE</div><div class="orbit-node">VISION</div><div class="orbit-node">NLP</div><div class="orbit-node">GEN AI</div></div>
+                </div>
+            </section>
+            <article class="article-body">
+                <div class="course-line"><span>Created by Kartavya Bhatt</span><span>AIML 501</span><span>10 algorithms</span><span>4 application domains</span></div>
+                <h2>Purpose of This Framework</h2>
+                <p class="section-intro">Machine-learning algorithms are not interchangeable tools. Each one learns in a different way and fits certain data, goals, and constraints. This framework connects ten widely used algorithms to their learning styles, primary domains, and practical applications so that model selection begins with the problem—not with the popularity of a model.</p>
+
+                <div class="overview-panel" role="figure" aria-label="Visual map of algorithms by application domain">
+                    <div class="overview-heading"><h3>One Landscape, Four Domains</h3><div class="legend"><span><i class="dot" style="background:var(--supervised)"></i>Supervised</span><span><i class="dot" style="background:var(--unsupervised)"></i>Unsupervised</span><span><i class="dot" style="background:var(--generative)"></i>Generative / self-supervised</span></div></div>
+                    <div class="domain-map">
+                        <section class="domain-lane"><h4>Tabular Data</h4><p>Rows, columns, numbers, and categories</p><span class="algo-chip sup">Linear Regression</span><span class="algo-chip sup">Decision Tree</span><span class="algo-chip sup">Random Forest</span><span class="algo-chip sup">Gradient Boosting</span><span class="algo-chip unsup">K-means</span><span class="algo-chip unsup">PCA</span></section>
+                        <section class="domain-lane"><h4>Computer Vision</h4><p>Images, video, objects, and visual patterns</p><span class="algo-chip sup">CNN</span><span class="algo-chip unsup">K-means</span><span class="algo-chip unsup">PCA</span><span class="algo-chip gen">Diffusion Model</span></section>
+                        <section class="domain-lane"><h4>NLP</h4><p>Language, documents, meaning, and sequences</p><span class="algo-chip hybrid">Transformer</span><span class="algo-chip sup">Gradient Boosting</span><span class="algo-chip unsup">K-means</span></section>
+                        <section class="domain-lane"><h4>Generative AI</h4><p>New text, images, code, and other content</p><span class="algo-chip hybrid">Transformer</span><span class="algo-chip gen">Diffusion Model</span></section>
+                    </div>
+                    <p class="framework-note"><strong>Important distinction:</strong> “Supervised” and “unsupervised” describe how a model learns, while “tabular,” “vision,” “NLP,” and “generative AI” describe where or how it is used. One algorithm can therefore appear in more than one domain.</p>
+                </div>
+
+                <h2>Algorithm Profiles</h2>
+                <p class="section-intro">Each profile answers four questions: What type is it? How does it work? Where is it used? What does it solve in the real world?</p>
+                <div class="algorithm-grid">
+                    <section class="algorithm-card"><div class="card-top"><span class="card-number">01</span><div class="card-title"><h3>Linear Regression</h3><p>Predicting a continuous number</p></div><span class="type-badge">Supervised</span></div><p>Fits the best straight-line relationship between input variables and a numeric outcome.</p><div class="detail-row"><strong>Domains</strong><span>Tabular data</span></div><div class="detail-row"><strong>Use case</strong><span>Forecasting home prices, sales, demand, or delivery time</span></div><div class="detail-row"><strong>Best when</strong><span>The relationship is fairly linear and explanation matters</span></div></section>
+                    <section class="algorithm-card"><div class="card-top"><span class="card-number">02</span><div class="card-title"><h3>Decision Tree</h3><p>Learning a sequence of rules</p></div><span class="type-badge">Supervised</span></div><p>Splits data through yes-or-no questions until it reaches a prediction or class.</p><div class="detail-row"><strong>Domains</strong><span>Tabular data</span></div><div class="detail-row"><strong>Use case</strong><span>Loan approval, customer churn, and medical screening</span></div><div class="detail-row"><strong>Best when</strong><span>Readable decision rules and mixed data types are important</span></div></section>
+                    <section class="algorithm-card"><div class="card-top"><span class="card-number">03</span><div class="card-title"><h3>Random Forest</h3><p>Combining many decision trees</p></div><span class="type-badge">Supervised</span></div><p>Builds many trees from varied samples and combines their answers to reduce unstable predictions.</p><div class="detail-row"><strong>Domains</strong><span>Tabular data</span></div><div class="detail-row"><strong>Use case</strong><span>Fraud detection, risk scoring, and equipment-failure prediction</span></div><div class="detail-row"><strong>Best when</strong><span>A strong baseline is needed with limited tuning</span></div></section>
+                    <section class="algorithm-card"><div class="card-top"><span class="card-number">04</span><div class="card-title"><h3>Gradient Boosting</h3><p>Correcting errors step by step</p></div><span class="type-badge">Supervised</span></div><p>Adds small trees in sequence, with each new tree focused on correcting earlier mistakes.</p><div class="detail-row"><strong>Domains</strong><span>Tabular data; engineered NLP features</span></div><div class="detail-row"><strong>Use case</strong><span>Credit scoring, transaction risk, and demand forecasting</span></div><div class="detail-row"><strong>Best when</strong><span>High predictive performance on structured data is the priority</span></div></section>
+                    <section class="algorithm-card unsupervised-card"><div class="card-top"><span class="card-number">05</span><div class="card-title"><h3>K-means Clustering</h3><p>Discovering natural groups</p></div><span class="type-badge">Unsupervised</span></div><p>Assigns similar observations to one of K groups by repeatedly moving group centers.</p><div class="detail-row"><strong>Domains</strong><span>Tabular data, vision, and NLP embeddings</span></div><div class="detail-row"><strong>Use case</strong><span>Customer segments, image color grouping, and document themes</span></div><div class="detail-row"><strong>Best when</strong><span>Labels do not exist and compact groups are expected</span></div></section>
+                    <section class="algorithm-card unsupervised-card"><div class="card-top"><span class="card-number">06</span><div class="card-title"><h3>Principal Component Analysis</h3><p>Compressing many features</p></div><span class="type-badge">Unsupervised</span></div><p>Transforms correlated variables into fewer components that retain much of the original variation.</p><div class="detail-row"><strong>Domains</strong><span>Tabular data and computer vision</span></div><div class="detail-row"><strong>Use case</strong><span>Data visualization, noise reduction, and image compression</span></div><div class="detail-row"><strong>Best when</strong><span>Too many related features make analysis slow or difficult</span></div></section>
+                    <section class="algorithm-card"><div class="card-top"><span class="card-number">07</span><div class="card-title"><h3>Convolutional Neural Network</h3><p>Recognizing spatial patterns</p></div><span class="type-badge">Supervised</span></div><p>Uses learned filters to detect edges, textures, shapes, and increasingly complex visual features.</p><div class="detail-row"><strong>Domains</strong><span>Computer vision</span></div><div class="detail-row"><strong>Use case</strong><span>Defect detection, image classification, and medical-image analysis</span></div><div class="detail-row"><strong>Best when</strong><span>Local patterns in images or other grid-like data carry meaning</span></div></section>
+                    <section class="algorithm-card hybrid-card"><div class="card-top"><span class="card-number">08</span><div class="card-title"><h3>Transformer</h3><p>Learning context with attention</p></div><span class="type-badge">Self-/Supervised</span></div><p>Uses attention to weigh relationships among tokens, allowing it to learn context across long sequences.</p><div class="detail-row"><strong>Domains</strong><span>NLP and generative AI; increasingly vision</span></div><div class="detail-row"><strong>Use case</strong><span>Translation, summarization, chat assistants, search, and code generation</span></div><div class="detail-row"><strong>Best when</strong><span>Context and relationships across a sequence are essential</span></div></section>
+                    <section class="algorithm-card generative-card"><div class="card-top"><span class="card-number">09</span><div class="card-title"><h3>Generative Adversarial Network</h3><p>Generator versus discriminator</p></div><span class="type-badge">Unsupervised Gen.</span></div><p>Trains a generator to create samples while a discriminator learns to detect what is real or artificial.</p><div class="detail-row"><strong>Domains</strong><span>Computer vision and generative AI</span></div><div class="detail-row"><strong>Use case</strong><span>Synthetic images, style transfer, super-resolution, and data augmentation</span></div><div class="detail-row"><strong>Best when</strong><span>Sharp synthetic output is needed and training can be carefully controlled</span></div></section>
+                    <section class="algorithm-card generative-card"><div class="card-top"><span class="card-number">10</span><div class="card-title"><h3>Diffusion Model</h3><p>Learning to reverse noise</p></div><span class="type-badge">Generative</span></div><p>Learns to turn noise into structured content through repeated denoising steps.</p><div class="detail-row"><strong>Domains</strong><span>Generative AI and computer vision</span></div><div class="detail-row"><strong>Use case</strong><span>Text-to-image creation, editing, inpainting, audio, and video generation</span></div><div class="detail-row"><strong>Best when</strong><span>High-quality, controllable content generation is required</span></div></section>
+                </div>
+
+                <h2>How the Approaches Differ</h2>
+                <div class="comparison-wrap"><table class="comparison-table"><thead><tr><th>Learning approach</th><th>Training signal</th><th>Primary goal</th><th>Typical output</th><th>Examples here</th></tr></thead><tbody><tr><td>Supervised</td><td>Labeled examples with known answers</td><td>Predict an outcome for new data</td><td>Number, category, or probability</td><td>Linear Regression, Decision Tree, Random Forest, Gradient Boosting, CNN</td></tr><tr><td>Unsupervised</td><td>Data without answer labels</td><td>Discover structure or simplify data</td><td>Clusters or compressed features</td><td>K-means, PCA</td></tr><tr><td>Self-supervised</td><td>Training targets created from the data itself</td><td>Learn general representations and context</td><td>Embeddings or next-token predictions</td><td>Transformer</td></tr><tr><td>Generative</td><td>Patterns learned from examples, often without manual labels</td><td>Create new content similar to training data</td><td>Text, image, audio, video, or code</td><td>Transformer, GAN, Diffusion Model</td></tr></tbody></table></div>
+
+                <h2>A Practical Selection Path</h2>
+                <div class="selection-grid"><div class="selection-step"><b>Step 1</b><strong>Define the output</strong><p>Do I need a number, a category, a group, a compressed view, or entirely new content?</p></div><div class="selection-step"><b>Step 2</b><strong>Inspect the data</strong><p>Is it labeled or unlabeled? Is it tabular, visual, textual, or multimodal?</p></div><div class="selection-step"><b>Step 3</b><strong>Consider constraints</strong><p>Balance accuracy with explainability, data volume, compute cost, speed, and risk.</p></div><div class="selection-step"><b>Step 4</b><strong>Start and validate</strong><p>Begin with a sensible baseline, test on unseen data, and compare before adding complexity.</p></div></div>
+
+                <h2>Reflection</h2>
+                <div class="reflection"><p>Creating this framework helped me understand that machine learning is not one single method. The most important first step is to identify the type of data and the outcome the project needs. I also learned that algorithm categories can overlap. For example, a transformer may learn through self-supervision, be fine-tuned with labeled data, and then be used as a generative model.</p><p>This artifact strengthened my ability to explain technical concepts visually and in plain language. In future projects, I will begin with a simpler, interpretable model when it can solve the problem, and I will only choose a more complex neural or generative model when the data and use case justify the added cost. This approach supports responsible, efficient, and understandable AI development.</p></div>
+
+                <h2>References</h2>
+                <ul class="references"><li><strong>E-Core.</strong> “What Are the Differences Between AI, ML, DL, and Gen AI?”</li><li><strong>Goodfellow, I., Bengio, Y., &amp; Courville, A.</strong> <em>Deep Learning.</em> MIT Press, 2016.</li><li><strong>Hastie, T., Tibshirani, R., &amp; Friedman, J.</strong> <em>The Elements of Statistical Learning.</em> Springer, 2009.</li><li><strong>Vaswani, A., et al.</strong> “Attention Is All You Need.” 2017.</li><li><strong>Ho, J., Jain, A., &amp; Abbeel, P.</strong> “Denoising Diffusion Probabilistic Models.” 2020.</li></ul>
+            </article>
+        </div>
+    </main>
+    <footer class="site-footer container"><p>&copy; 2026 Kartavya Bhatt.</p></footer>
+</body>
+</html>
